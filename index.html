@@ -33,12 +33,31 @@ header button:first-child{background:linear-gradient(110deg,#7563f4,#4c83ee);bor
 #viewer{background:#05070cf2;backdrop-filter:blur(18px)}#viewerActions{background:#121827eF;border:1px solid #39435d;border-radius:16px;box-shadow:0 12px 40px #0008}#viewerActions button{background:#222b40;border-color:#3a4762}#viewerActions button:first-child{color:#ffe08a}#close{background:#252d40;border-color:#596783;border-radius:50%;width:42px;height:42px;padding:0;font-size:19px}
 .viewer-nav{background:linear-gradient(145deg,#7164ef,#3e91c7);border:1px solid #b4aaff;box-shadow:0 6px 24px #0009,0 0 22px #7664ef44}#viewerCounter{background:#141b2a;border-color:#47516b;color:#e9edff;box-shadow:0 5px 20px #0008}#viewerName{color:#e4eaff;background:#101725bb;padding:7px 10px;border-radius:9px}#videoError{border:1px solid #80633d;color:#ffd79a}
 @media(max-width:600px){header{padding:18px 14px 14px;align-items:flex-start}header>div{width:100%}header>div button{flex:1}.toolbar{margin:0 10px 10px;padding:9px;border-radius:14px}.toolbar>*{min-width:0}.toolbar #search{flex-basis:100%;width:100%}.toolbar select{flex:1}#favAllBtn,#hideFailedBtn,#exportFavBtn{flex:1;font-size:11px;padding:10px 7px}#gallery{padding:7px 10px 32px;gap:9px}.item{border-radius:13px}.info{padding:9px}.viewer-nav{background:linear-gradient(145deg,#7164ef,#3e91c7)}}
+
+.modal{display:none;position:fixed;inset:0;z-index:100;background:#05070ceF;backdrop-filter:blur(14px);align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-card{width:min(100%,440px);background:#151c2b;border:1px solid #3b4763;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b}.modal-card h3{margin:0 0 8px;font-size:20px}.modal-card p{color:#aeb9ce;font-size:13px;line-height:1.5}.modal-card label{display:block;margin:13px 0 6px;font-size:12px;color:#cbd5e8}.modal-card input{width:100%;padding:12px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.modal-actions button{flex:1;min-width:110px}.modal-actions #secureExport{background:linear-gradient(110deg,#7563f4,#4c83ee);border-color:#988bff}#exportPasswordError{color:#ffb1a9;font-size:12px;margin-top:8px;min-height:16px}
+.toolbar select{min-width:48px;width:52px;text-align:center;text-align-last:center;font-size:19px;padding:8px 5px}.toolbar button{min-width:44px;padding:9px 11px;font-size:19px}.toolbar #search{font-size:17px}.toolbar button[title]{position:relative}@media(max-width:600px){.toolbar select{width:auto;min-width:43px;flex:0 0 43px;font-size:18px}.toolbar button{min-width:42px;padding:9px 8px}}
 </style></head><body>
-<header><h2>MediaShelf</h2><div><button id="addBtn">＋ Add files</button> <button id="pasteBtn">▣ Paste media</button> <button id="zipBtn">＋ Add ZIP</button></div></header>
+<header><h2>MediaShelf</h2><div><button id="addBtn" title="Add files" aria-label="Add files">＋</button> <button id="pasteBtn" title="Paste media" aria-label="Paste media">▣</button> <button id="zipBtn" title="Add ZIP" aria-label="Add ZIP">📦</button></div></header>
 <input id="files" type="file" accept="image/*,video/*,.heic,.heif,.avif,.mov,.mp4,.m4v,.mov,.webm,.ogv,.ogg,.3gp,.3g2,.avi,.mkv,.mpg,.mpeg,.m2v,.mts,.m2ts,.ts,.flv,.wmv,.vob,.asf,.f4v,.f4p,.f4a,.f4b,.mxf,.dv,.nut,.roq,.nsv,.yuv,.tif,.tiff" multiple hidden><input id="zip" type="file" accept=".zip,application/zip" hidden>
-<div class="toolbar"><input id="search" placeholder="Search…"><select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name</option><option value="size">Size</option><option value="type">Type</option></select><select id="filter"><option value="all">All media</option><option value="favorites">Favorites</option><option value="images">Photos</option><option value="videos">Videos</option></select><select id="view"><option value="grid">Grid</option><option value="vertical">Vertical</option><option value="list">List</option></select><button id="favAllBtn" type="button" title="Favorite every imported photo and video">☆ Favorite all</button><button id="hideFailedBtn" type="button" aria-pressed="false">Hide undecodable</button><button id="exportFavBtn" type="button">↓ Save favorites (0)</button></div>
+<div class="toolbar"><input id="search" placeholder="⌕" aria-label="Search media" title="Search media"><select id="sort" aria-label="Sort" title="Sort"><option value="new" title="Newest">◷</option><option value="old" title="Oldest">◴</option><option value="name" title="Name">A↕</option><option value="size" title="Size">⇵</option><option value="type" title="Type">▤</option></select><select id="filter" aria-label="Filter" title="Filter"><option value="all" title="All media">▣</option><option value="favorites" title="Favorites">★</option><option value="images" title="Photos">▧</option><option value="videos" title="Videos">▶</option></select><select id="view" aria-label="View" title="View"><option value="grid" title="Grid">▦</option><option value="vertical" title="Vertical">▯</option><option value="list" title="List">☷</option></select><button id="favAllBtn" type="button" title="Favorite all" aria-label="Favorite all">☆</button><button id="hideFailedBtn" type="button" aria-pressed="false" title="Hide undecodable" aria-label="Hide undecodable">◉</button><button id="exportFavBtn" type="button" title="Save favorites" aria-label="Save favorites">↓ <span id="favCount">0</span></button></div>
 <div id="status">0 items</div><div id="gallery"></div><div id="empty">Your media will appear here.</div>
 <div id="viewer"><div id="viewerContent"><button id="close">✕</button><div id="viewerActions"><button id="viewerFav" type="button" title="Favorite">☆ Favorite</button><button id="viewerDownload" type="button" title="Download original">↓ Download</button><button id="viewerRemove" type="button" title="Remove from shelf">✕ Remove</button></div><button id="prev" class="viewer-nav prev" type="button" aria-label="Previous item" title="Previous">‹</button><button id="next" class="viewer-nav next" type="button" aria-label="Next item" title="Next">›</button><div id="viewerCounter">1 / 1</div><div id="viewerMedia"></div><div id="videoError"></div><div id="viewerName"></div></div></div>
+<div id="exportPasswordModal" class="modal" aria-hidden="true">
+ <div class="modal-card">
+  <h3>Export favorites ZIP</h3>
+  <p>This password is <strong>independent</strong> of the password used to open any imported ZIP.</p>
+  <label for="exportPassword">New ZIP password (optional)</label>
+  <input id="exportPassword" type="password" autocomplete="new-password" placeholder="Leave blank for no password">
+  <label for="exportPasswordConfirm">Confirm new password</label>
+  <input id="exportPasswordConfirm" type="password" autocomplete="new-password" placeholder="Re-enter password">
+  <div id="exportPasswordError" role="alert"></div>
+  <div class="modal-actions">
+   <button id="cancelExportPassword" type="button">Cancel</button>
+   <button id="plainExport" type="button">Export without password</button>
+   <button id="secureExport" type="button">Encrypt & export</button>
+  </div>
+ </div>
+</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);let media=[],favorites=new Set(),nextId=0,renderTimer=0,activeViewer=null,viewerItem=null,hideUndecodable=false;
@@ -97,13 +116,24 @@ $('zip').addEventListener('change',async e=>{
  }catch(err){status('ZIP error: '+(err.message||'Could not open ZIP'))}
  finally{if(reader){try{await reader.close()}catch(_){}}e.target.value=''}
 });
+function askExportPassword(){
+ return new Promise(resolve=>{
+  const modal=$('exportPasswordModal'),pw=$('exportPassword'),confirm=$('exportPasswordConfirm'),err=$('exportPasswordError');
+  const finish=value=>{modal.classList.remove('show');modal.setAttribute('aria-hidden','true');$('plainExport').onclick=null;$('secureExport').onclick=null;$('cancelExportPassword').onclick=null;pw.value='';confirm.value='';err.textContent='';resolve(value)};
+  modal.classList.add('show');modal.setAttribute('aria-hidden','false');pw.value='';confirm.value='';err.textContent='';
+  $('cancelExportPassword').onclick=()=>finish({cancelled:true});
+  $('plainExport').onclick=()=>finish({password:''});
+  $('secureExport').onclick=()=>{const a=pw.value,b=confirm.value;if(a.length<6){err.textContent='Use at least 6 characters, or choose Export without password.';return}if(a!==b){err.textContent='The passwords do not match.';return}finish({password:a})};
+  setTimeout(()=>pw.focus(),50);
+ });
+}
 async function exportFavorites(){
  const chosen=media.filter(item=>favorites.has(item.id));
  if(!chosen.length){status('No favorites to save yet');return}
  if(!window.zip?.ZipWriter){status('ZIP library did not load — check internet');return}
- let password=prompt('Optional: enter a password to encrypt this ZIP. Leave blank for no password.');
- if(password===null){status('Export cancelled');return}
- if(password){const confirmPassword=prompt('Confirm ZIP password:');if(confirmPassword===null){status('Export cancelled');return}if(password!==confirmPassword){status('Passwords did not match — ZIP not created');return}if(password.length<6){status('Use at least 6 characters for the ZIP password');return}}
+ const exportChoice=await askExportPassword();
+ if(!exportChoice||exportChoice.cancelled){status('Export cancelled');return}
+ const password=exportChoice.password; // Fresh export-only password; never reads or reuses an imported ZIP password.
  const btn=$('exportFavBtn');btn.disabled=true;btn.textContent='Preparing favorites…';
  let writer;
  try{
@@ -124,9 +154,9 @@ async function exportFavorites(){
  finally{btn.disabled=false;updateFavoriteButton()}
 }
 function updateFavoriteButton(){
- $('exportFavBtn').textContent=`↓ Save favorites (${favorites.size})`;
+ $('favCount').textContent=String(favorites.size);
  const allFavorited=media.length>0&&media.every(item=>favorites.has(item.id));
- $('favAllBtn').textContent=allFavorited?'★ Unfavorite all':'☆ Favorite all';
+ $('favAllBtn').textContent=allFavorited?'★':'☆';$('favAllBtn').title=allFavorited?'Unfavorite all':'Favorite all';$('favAllBtn').setAttribute('aria-label',$('favAllBtn').title);
  $('favAllBtn').disabled=media.length===0;
  $('favAllBtn').title=allFavorited?'Remove all favorites':'Favorite every imported photo and video';
 }
@@ -158,6 +188,6 @@ updateFavoriteButton();
 $('prev').onclick=()=>moveViewer(-1);$('next').onclick=()=>moveViewer(1);$('viewerFav').onclick=()=>{if(!viewerItem)return;favorites.has(viewerItem.id)?favorites.delete(viewerItem.id):favorites.add(viewerItem.id);updateFavoriteButton();$('viewerFav').textContent=favorites.has(viewerItem.id)?'★ Favorited':'☆ Favorite';const card=gallery.querySelector(`[data-id="${viewerItem.id}"] .actions button`);if(card)card.textContent=favorites.has(viewerItem.id)?'★':'☆'};$('viewerDownload').onclick=()=>{if(viewerItem)downloadOriginal(viewerItem)};$('viewerRemove').onclick=()=>{if(!viewerItem)return;const item=viewerItem;closeViewer();removeItem(item)};
 let touchStartX=0;$('viewer').addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});$('viewer').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchStartX;if(Math.abs(dx)>90)moveViewer(dx<0?1:-1)},{passive:true});
 $('close').onclick=closeViewer;$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))closeViewer()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowLeft')moveViewer(-1);if(e.key==='ArrowRight')moveViewer(1)});
-$('sort').onchange=render;$('filter').onchange=render;$('hideFailedBtn').onclick=()=>{hideUndecodable=!hideUndecodable;$('hideFailedBtn').classList.toggle('active',hideUndecodable);$('hideFailedBtn').setAttribute('aria-pressed',String(hideUndecodable));$('hideFailedBtn').textContent=hideUndecodable?'Show undecodable':'Hide undecodable';render()};$('view').onchange=()=>{gallery.className=$('view').value};$('search').addEventListener('input',()=>{clearTimeout(renderTimer);renderTimer=setTimeout(render,140)});
+$('sort').onchange=render;$('filter').onchange=render;$('hideFailedBtn').onclick=()=>{hideUndecodable=!hideUndecodable;$('hideFailedBtn').classList.toggle('active',hideUndecodable);$('hideFailedBtn').setAttribute('aria-pressed',String(hideUndecodable));$('hideFailedBtn').title=hideUndecodable?'Show undecodable':'Hide undecodable';$('hideFailedBtn').setAttribute('aria-label',$('hideFailedBtn').title);$('hideFailedBtn').textContent=hideUndecodable?'◉':'◎';render()};$('view').onchange=()=>{gallery.className=$('view').value};$('search').addEventListener('input',()=>{clearTimeout(renderTimer);renderTimer=setTimeout(render,140)});
 render();
 </script></body></html>
