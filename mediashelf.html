@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediaShelf</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#1b2029;--line:#303846;--text:#f1f4f8;--muted:#9ca8b8;--accent:#83adff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#151922ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px}
+.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.brand{font-size:20px;font-weight:750;margin-right:auto}
+button,.btn,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 13px}button,.btn{cursor:pointer}button:hover,.btn:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#101725;border-color:var(--accent);font-weight:700}button:disabled{opacity:.4;cursor:default}input[type=file]{display:none}input[type=search]{min-width:150px;flex:1}
+.controls{margin-top:9px}.controls select{min-width:112px}main{padding:14px;max-width:1800px;margin:auto}#count{color:var(--muted);margin:0 0 12px 3px}
+#gallery.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}#gallery.vertical{display:flex;flex-direction:column;align-items:center;gap:12px}#gallery.vertical .tile{width:min(100%,900px)}#gallery.list{display:flex;flex-direction:column;gap:6px}
+.tile{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:12px}.thumb{height:175px;background:#080a0e;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}.play{position:absolute;background:#0009;border-radius:30px;padding:7px 12px;font-size:20px;pointer-events:none}.tile.selected{outline:2px solid var(--accent)}.pick{position:absolute;z-index:2;top:9px;left:9px;width:20px;height:20px;accent-color:var(--accent)}.filename{padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.tiletools{display:flex;justify-content:flex-end;padding:0 8px 8px}.fav{padding:5px 9px;font-size:13px}.fav.active{color:#ffd166;border-color:#a98735}.list .tile{display:flex;align-items:center}.list .thumb{height:70px;width:100px;flex:none}.list .filename{flex:1}.vertical .thumb{height:auto;min-height:180px;max-height:75vh}.vertical .thumb img,.vertical .thumb video{object-fit:contain;max-height:75vh}.empty{text-align:center;color:var(--muted);padding:60px 10px}
+#viewer{display:none;position:fixed;inset:0;z-index:20;background:#050609f5;align-items:center;justify-content:center;padding:64px 18px 20px}#viewer.open{display:flex}#media{max-width:95vw;max-height:86vh;display:flex;align-items:center;justify-content:center}#media img,#media video{max-width:95vw;max-height:86vh;object-fit:contain}.vbar{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px}.vname{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav{position:absolute;top:50%;transform:translateY(-50%);font-size:25px;padding:12px 16px}.prev{left:10px}.next{right:10px}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;background:#27344a;padding:10px 15px;border-radius:10px;display:none}
+@media(max-width:600px){header{padding:10px}.brand{width:100%;margin:0}.bar{gap:7px}.bar button,.bar .btn,.bar select{padding:9px 10px;font-size:14px}main{padding:9px}#gallery.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.thumb{height:125px}.controls input{min-width:100%;flex:auto}.controls select{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar"><div class="brand">▦ MediaShelf</div><label class="btn primary" for="files">＋ Add files</label><label class="btn" for="zip">＋ ZIP</label><button id="clear">Clear</button></div>
+ <div class="bar controls"><input id="search" type="search" placeholder="Search files"><select id="filter" aria-label="Show files"><option value="all">All files</option><option value="favorites">Favorites ★</option></select><select id="view" aria-label="View"><option value="grid">Grid</option><option value="vertical">Vertical</option><option value="list">List</option></select><select id="sort" aria-label="Sort"><option value="name">Name</option><option value="size">Size</option><option value="date">Date added</option><option value="type">Type</option></select><select id="order" aria-label="Order"><option value="asc">A–Z / Smallest</option><option value="desc">Z–A / Largest</option></select><button id="selectAll">Select all</button><button id="saveSelected" disabled>Save</button><button id="copySelected" disabled>Copy</button></div>
+ <input id="files" type="file" accept="image/*,video/*,.heic,.heif,.avif,.jpg,.jpeg,.png,.gif,.webp,.bmp,.mp4,.mov,.m4v,.webm,.avi,.mkv" multiple><input id="zip" type="file" accept=".zip,application/zip" multiple>
+</header>
+<main><div id="count">0 files</div><div id="importStatus" role="status" aria-live="polite" style="display:none;margin:0 0 12px;padding:10px 12px;background:#1b2636;border:1px solid #354761;border-radius:10px"></div><div id="gallery" class="grid"><div class="empty">No files yet</div></div></main>
+<div id="viewer"><div class="vbar"><button id="close">✕</button><div class="vname" id="vname"></div><button id="vfav">☆ Favorite</button><button id="vsave">Save</button><button id="vcopy">Copy</button><button id="full">Fullscreen</button></div><button class="nav prev" id="prev">‹</button><div id="media"></div><button class="nav next" id="next">›</button></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);let items=[],shown=[],selected=new Set(),favorites=new Set(),index=0,id=0;
+ const mediaFile=f=>/^image\//i.test(f.type)||/^video\//i.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|avif|heic|heif|mp4|mov|webm|m4v|avi|mkv)$/i.test(f.name||'');
+ const isVideo=x=>/^video\//.test(x.type)||/\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(x.name);
+ const size=n=>{let u=['B','KB','MB','GB'],i=0;while(n>=1024&&i<3){n/=1024;i++}return `${n.toFixed(i?1:0)} ${u[i]}`};
+ function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2000)}
+ function add(f){
+  if(!mediaFile(f))return false;
+  const name=f.name||`media-${id+1}`;
+  const type=f.type||(/\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name)?'video/unknown':'image/unknown');
+  let url;try{url=URL.createObjectURL(f)}catch(err){console.error('Could not create preview URL',err);return false}
+  items.push({id:++id,file:f,name,size:f.size||0,type,added:Date.now(),url});return true
+ }
+ function addMany(fs){
+  const files=Array.from(fs||[]);let n=0;
+  for(const f of files){try{if(add(f))n++}catch(err){console.error('Import failed for file',f,err)}}
+  render();
+  const status=$('importStatus');status.style.display='block';
+  status.textContent=n?`Added ${n} file${n===1?'':'s'}.`:(files.length?`Selected ${files.length} file(s), but none were recognized. ${files.slice(0,3).map(f=>`${f.name||'unnamed'} (${f.type||'unknown type'})`).join(', ')}`:'No files were selected.');
+  toast(n?`${n} file${n===1?'':'s'} added`:'No supported media detected');
+ }
+ $('files').addEventListener('change',e=>{addMany(e.currentTarget.files);e.currentTarget.value=''});
+ $('zip').onchange=async e=>{await unzip(e.target.files);e.target.value=''};
+ async function unzip(files){if(!window.JSZip){toast('ZIP support needs an internet connection');return}let n=0;for(let f of files){try{let z=await JSZip.loadAsync(f);for(let entry of Object.values(z.files)){if(entry.dir||!mediaFile({name:entry.name,type:''}))continue;let blob=await entry.async('blob'),name=entry.name.split('/').pop(),mime=/\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name)?'video/mp4':(/\.png$/i.test(name)?'image/png':(/\.gif$/i.test(name)?'image/gif':(/\.webp$/i.test(name)?'image/webp':'image/jpeg')));if(add(new File([blob],name,{type:mime})))n++}}catch(err){console.error(err)}}render();toast(`${n} files imported`)}
+ function sorted(){let q=$('search').value.toLowerCase(),key=$('sort').value,dir=$('order').value==='asc'?1:-1;return items.filter(x=>x.name.toLowerCase().includes(q)&&($('filter').value==='all'||favorites.has(x.id))).sort((a,b)=>{let x=key==='size'?a.size:key==='date'?a.added:key==='type'?a.type:a.name.toLowerCase(),y=key==='size'?b.size:key==='date'?b.added:key==='type'?b.type:b.name.toLowerCase();return (x<y?-1:x>y?1:0)*dir})}
+ function render(){shown=sorted();let g=$('gallery');g.className=$('view').value;g.innerHTML='';$('count').textContent=`${shown.length} / ${items.length} files`;let has=selected.size>0;$('saveSelected').disabled=!has;$('copySelected').disabled=!has;if(!shown.length){g.innerHTML='<div class="empty">No files found</div>';return}
+ for(let x of shown){let tile=document.createElement('div');tile.className='tile'+(selected.has(x.id)?' selected':'');let check=document.createElement('input');check.type='checkbox';check.className='pick';check.checked=selected.has(x.id);check.onclick=e=>e.stopPropagation();check.onchange=()=>{check.checked?selected.add(x.id):selected.delete(x.id);render()};let thumb=document.createElement('div');thumb.className='thumb';if(isVideo(x)){let v=document.createElement('video');v.src=x.url;v.muted=true;v.preload='metadata';thumb.append(v);let p=document.createElement('span');p.className='play';p.textContent='▶';thumb.append(p)}else{let im=document.createElement('img');im.src=x.url;im.loading='lazy';im.alt=x.name;im.onerror=()=>{thumb.innerHTML='<span class="play">Preview unavailable</span>'};thumb.append(im)}thumb.onclick=()=>open(x.id);let name=document.createElement('div');name.className='filename';name.textContent=x.name;name.title=x.name;let tools=document.createElement('div');tools.className='tiletools';let fav=document.createElement('button');fav.className='fav'+(favorites.has(x.id)?' active':'');fav.textContent=favorites.has(x.id)?'★ Favorited':'☆ Favorite';fav.setAttribute('aria-label',favorites.has(x.id)?'Remove from favorites':'Add to favorites');fav.onclick=()=>toggleFavorite(x.id);tools.append(fav);tile.append(check,thumb,name,tools);g.append(tile)} }
+ function save(x){let a=document.createElement('a');a.href=x.url;a.download=x.name;a.click()}
+ async function copy(x){try{if(!isVideo(x)&&navigator.clipboard&&window.ClipboardItem){let b=x.file.type?x.file:await(await fetch(x.url)).blob();await navigator.clipboard.write([new ClipboardItem({[b.type]:b})]);toast('Image copied')}else{await navigator.clipboard.writeText(x.name);toast('Filename copied (video copying is not supported by browsers)')}}catch(e){toast('Clipboard unavailable in this browser')}}
+ $('selectAll').onclick=()=>{shown.every(x=>selected.has(x.id))?shown.forEach(x=>selected.delete(x.id)):shown.forEach(x=>selected.add(x.id));render()};$('saveSelected').onclick=()=>items.filter(x=>selected.has(x.id)).forEach((x,i)=>setTimeout(()=>save(x),i*180));$('copySelected').onclick=async()=>{for(let x of items.filter(x=>selected.has(x.id)))await copy(x)};
+ $('clear').onclick=()=>{if(!items.length)return;if(confirm('Clear all imported files?')){items.forEach(x=>URL.revokeObjectURL(x.url));items=[];selected.clear();favorites.clear();render()}};
+ ['search','sort','order','view','filter'].forEach(k=>$(k).addEventListener(k==='search'?'input':'change',render));
+ function toggleFavorite(fileId){if(favorites.has(fileId))favorites.delete(fileId);else favorites.add(fileId);render();if($('viewer').classList.contains('open'))display()}
+ function open(fileId){index=shown.findIndex(x=>x.id===fileId);display()}
+ function display(){let x=shown[index];if(!x)return;$('vname').textContent=`${index+1} / ${shown.length} · ${x.name}`;$('vfav').textContent=favorites.has(x.id)?'★ Favorited':'☆ Favorite';$('media').innerHTML='';let el;if(isVideo(x)){el=document.createElement('video');el.src=x.url;el.controls=true;el.autoplay=true;el.playsInline=true}else{el=document.createElement('img');el.src=x.url;el.alt=x.name}$('media').append(el);$('viewer').classList.add('open')}
+ function close(){let v=$('media').querySelector('video');if(v)v.pause();$('viewer').classList.remove('open');$('media').innerHTML=''}
+ $('close').onclick=close;$('prev').onclick=()=>{index=(index-1+shown.length)%shown.length;display()};$('next').onclick=()=>{index=(index+1)%shown.length;display()};$('vfav').onclick=()=>shown[index]&&toggleFavorite(shown[index].id);
+ $('vsave').onclick=()=>shown[index]&&save(shown[index]);$('vcopy').onclick=()=>shown[index]&&copy(shown[index]);
+ $('full').onclick=async()=>{let el=$('media').firstElementChild;try{if(document.fullscreenElement)await document.exitFullscreen();else if(el.requestFullscreen)await el.requestFullscreen();else toast('Fullscreen is not available here')}catch(e){toast('Fullscreen is not available here')}};
+ document.addEventListener('keydown',e=>{if(!$('viewer').classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+ document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();let fs=[...e.dataTransfer.files],z=fs.filter(f=>/\.zip$/i.test(f.name));addMany(fs.filter(f=>!z.includes(f)));if(z.length)unzip(z)});render();
+})();
+</script>
+</body></html>
