@@ -36,6 +36,40 @@ header button:first-child{background:linear-gradient(110deg,#7563f4,#4c83ee);bor
 
 .modal{display:none;position:fixed;inset:0;z-index:100;background:#05070ceF;backdrop-filter:blur(14px);align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-card{width:min(100%,440px);background:#151c2b;border:1px solid #3b4763;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b}.modal-card h3{margin:0 0 8px;font-size:20px}.modal-card p{color:#aeb9ce;font-size:13px;line-height:1.5}.modal-card label{display:block;margin:13px 0 6px;font-size:12px;color:#cbd5e8}.modal-card input{width:100%;padding:12px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.modal-actions button{flex:1;min-width:110px}.modal-actions #secureExport{background:linear-gradient(110deg,#7563f4,#4c83ee);border-color:#988bff}#exportPasswordError{color:#ffb1a9;font-size:12px;margin-top:8px;min-height:16px}
 .toolbar select{min-width:48px;width:52px;text-align:center;text-align-last:center;font-size:19px;padding:8px 5px}.toolbar button{min-width:44px;padding:9px 11px;font-size:19px}.toolbar #search{font-size:17px}.toolbar button[title]{position:relative}@media(max-width:600px){.toolbar select{width:auto;min-width:43px;flex:0 0 43px;font-size:18px}.toolbar button{min-width:42px;padding:9px 8px}}
+
+/* Green + black theme */
+:root{color-scheme:dark;--bg:#050906;--panel:#0b120d;--panel2:#101b13;--line:#203a27;--muted:#91a997;--accent:#28c76f;--cyan:#75f0a5;--text:#effff3}
+html{background:#050906}
+body{background:radial-gradient(ellipse at 12% -10%,#124a2780 0,transparent 40%),radial-gradient(ellipse at 100% 0%,#0b382466 0,transparent 34%),#050906;color:#effff3}
+header h2{background:linear-gradient(100deg,#f2fff5 10%,#79e99c 55%,#29c76f);-webkit-background-clip:text;background-clip:text}
+header h2:before{background:linear-gradient(135deg,#168b45,#32d477);box-shadow:0 6px 24px #20c46355}
+button,select,input{background:linear-gradient(180deg,#142019,#0c130e);color:#effff3;border-color:#24432e}
+button:hover{border-color:#39c875;background:linear-gradient(180deg,#1b3022,#102016);box-shadow:0 5px 18px #1cbd5a25}
+button:active{background:#1b472b}
+header button:first-child,.modal-actions #secureExport{background:linear-gradient(110deg,#168b45,#22bd65);border-color:#55df8b;color:#fff;box-shadow:0 5px 22px #16a34a44}
+.toolbar{background:#0b140fe8;border-color:#203a27}
+#search{background:#080e0a;border-color:#294832}
+#search:focus,select:focus,input:focus{outline:2px solid #28c76f66;border-color:#28c76f}
+.item{background:linear-gradient(155deg,#142019,#0b120d);border-color:#203a27}
+.item:hover{border-color:#279b53;box-shadow:0 14px 32px #0008,0 0 0 1px #28c76f22}
+.preview,.preview-placeholder{background:linear-gradient(135deg,#17291d,#0c160f);color:#b8e9c5}
+.actions button{background:#14251a;border-color:#294832}
+.actions button:first-child{color:#a5f3bd}
+#viewer{background:#020603f5}
+#viewerActions{background:#0c160feF;border-color:#294832}
+#viewerActions button{background:#14251a;border-color:#31563b}
+#viewerActions button:first-child{color:#a5f3bd}
+#close{background:#14251a;border-color:#3a6948}
+.viewer-nav{background:linear-gradient(145deg,#168b45,#20b85f);border-color:#72e89a;box-shadow:0 6px 24px #0009,0 0 22px #20bd6044}
+#viewerCounter{background:#0d1911;border-color:#31563b;color:#eaffef}
+#viewerName{color:#eaffef;background:#0b160fbb}
+#favAllBtn{background:linear-gradient(110deg,#126b37,#1da957);border-color:#36c875;color:#eaffef}
+#hideFailedBtn.active{background:#176b39;border-color:#45d47d}
+.modal{background:#020603ef}
+.modal-card{background:#0d1811;border-color:#294832}
+.modal-card p{color:#a8c5af}.modal-card label{color:#d1ead7}
+#exportPasswordError{color:#ffaaa0}
+@media(max-width:600px){.viewer-nav{background:linear-gradient(145deg,#168b45,#20b85f)}}
 </style></head><body>
 <header><h2>MediaShelf</h2><div><button id="addBtn" title="Add files" aria-label="Add files">＋</button> <button id="pasteBtn" title="Paste media" aria-label="Paste media">▣</button> <button id="zipBtn" title="Add ZIP" aria-label="Add ZIP">📦</button></div></header>
 <input id="files" type="file" accept="image/*,video/*,.heic,.heif,.avif,.mov,.mp4,.m4v,.mov,.webm,.ogv,.ogg,.3gp,.3g2,.avi,.mkv,.mpg,.mpeg,.m2v,.mts,.m2ts,.ts,.flv,.wmv,.vob,.asf,.f4v,.f4p,.f4a,.f4b,.mxf,.dv,.nut,.roq,.nsv,.yuv,.tif,.tiff" multiple hidden><input id="zip" type="file" accept=".zip,application/zip" hidden>
@@ -123,7 +157,7 @@ function askExportPassword(){
   modal.classList.add('show');modal.setAttribute('aria-hidden','false');pw.value='';confirm.value='';err.textContent='';
   $('cancelExportPassword').onclick=()=>finish({cancelled:true});
   $('plainExport').onclick=()=>finish({password:''});
-  $('secureExport').onclick=()=>{const a=pw.value,b=confirm.value;if(a.length<6){err.textContent='Use at least 6 characters, or choose Export without password.';return}if(a!==b){err.textContent='The passwords do not match.';return}finish({password:a})};
+  $('secureExport').onclick=()=>{const a=pw.value,b=confirm.value;if(!a){err.textContent='Enter a password, or choose Export without password.';return}if(a!==b){err.textContent='The passwords do not match.';return}finish({password:a})};
   setTimeout(()=>pw.focus(),50);
  });
 }
